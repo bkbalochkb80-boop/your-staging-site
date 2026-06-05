@@ -220,7 +220,7 @@ function PasniSite() {
         }`}
       >
         <div className="mx-auto max-w-7xl px-6 md:px-10 h-16 flex items-center justify-between">
-          <a href="#top" className="font-display text-2xl tracking-wide">
+          <a href="#top" className="font-display text-2xl tracking-wide glitch" data-text="Pasni">
             Pasni<span className="italic text-white/60"> — Sailing Through Time</span>
           </a>
           <nav className="hidden md:flex items-center gap-8 text-xs uppercase tracking-[0.22em] text-white/70">
@@ -229,8 +229,10 @@ function PasniSite() {
             <a href="#author" className="hover:text-white transition">Author</a>
             <a href="#developer" className="hover:text-white transition">Developer</a>
             <a
-              href="mailto:badil.baloch@example.com?subject=Pasni%20Book%20Inquiry"
-              className="px-4 py-2 rounded-full bg-[#5E0ED7] text-white hover:bg-[#7322ed] transition"
+              href={AUTHOR_IG}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="skeuo-btn px-4 py-2 rounded-full text-white"
             >
               Get the Book
             </a>
@@ -252,8 +254,10 @@ function PasniSite() {
             <a href="#author" onClick={() => setMenuOpen(false)}>Author</a>
             <a href="#developer" onClick={() => setMenuOpen(false)}>Developer</a>
             <a
-              href="mailto:badil.baloch@example.com?subject=Pasni%20Book%20Inquiry"
-              className="mt-2 px-4 py-3 rounded-full bg-[#5E0ED7] text-center"
+              href={AUTHOR_IG}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="skeuo-btn mt-2 px-4 py-3 rounded-full text-center"
               onClick={() => setMenuOpen(false)}
             >
               Get the Book
