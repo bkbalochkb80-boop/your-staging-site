@@ -1,259 +1,517 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import heroImg from "@/assets/hero-pasni.jpg";
-import boatsImg from "@/assets/gallery-boats.jpg";
-import cliffsImg from "@/assets/gallery-cliffs.jpg";
-import streetImg from "@/assets/gallery-street.jpg";
-import netsImg from "@/assets/gallery-nets.jpg";
-import aerialImg from "@/assets/gallery-aerial.jpg";
-import bookCover from "@/assets/book-cover.jpg";
+import { useEffect, useRef, useState } from "react";
+
+import heroAsset from "@/assets/city-hero.jpg.asset.json";
+import dunesAsset from "@/assets/city-dunes.jpg.asset.json";
+import beachAsset from "@/assets/city-beach.jpg.asset.json";
+import mountainsAsset from "@/assets/city-mountains.jpg.asset.json";
+import nightAsset from "@/assets/city-night.jpg.asset.json";
+import villageAsset from "@/assets/city-village.jpg.asset.json";
+import sunsetAsset from "@/assets/city-sunset.jpg.asset.json";
+import desertAsset from "@/assets/city-desert.jpg.asset.json";
+import starsAsset from "@/assets/city-stars.jpg.asset.json";
+import bookCoverAsset from "@/assets/book-cover.jpg.asset.json";
+import authorAsset from "@/assets/author.jpg.asset.json";
+import developerAsset from "@/assets/developer.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Pasni — Sailing Through Time" },
-      { name: "description", content: "A photographic journey through Pasni, the timeless coastal town of Balochistan, by Rehan." },
+      {
+        name: "description",
+        content:
+          "A photographic journey through Pasni — the city of Golden Deserts and Blue Beaches in Balochistan. Read the book by Badil Baloch.",
+      },
       { property: "og:title", content: "Pasni — Sailing Through Time" },
-      { property: "og:description", content: "A photographic journey through Pasni, the timeless coastal town of Balochistan." },
+      {
+        property: "og:description",
+        content:
+          "The city of Golden Deserts and Blue Beaches. A photographic book by Badil Baloch.",
+      },
+      { property: "og:image", content: heroAsset.url },
+      { property: "twitter:image", content: heroAsset.url },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: PasniSite,
 });
 
-function Index() {
+type GalleryItem = {
+  src: string;
+  alt: string;
+  caption: string;
+  span: string; // tailwind grid span classes
+  ratio: string;
+};
+
+const gallery: GalleryItem[] = [
+  { src: nightAsset.url, alt: "Do Jamki under the stars, Pasni", caption: "Do Jamki, Pasni — under a thousand stars", span: "md:col-span-8 md:row-span-2", ratio: "aspect-[16/10]" },
+  { src: sunsetAsset.url, alt: "Fishing boat at sunset, Pasni coast", caption: "Sunset over the Arabian Sea", span: "md:col-span-4", ratio: "aspect-[4/5]" },
+  { src: dunesAsset.url, alt: "Golden dunes near Pasni", caption: "Golden dunes at golden hour", span: "md:col-span-4", ratio: "aspect-[4/3]" },
+  { src: beachAsset.url, alt: "Pasni beach at dusk", caption: "Where the dunes meet the sea", span: "md:col-span-7", ratio: "aspect-[16/10]" },
+  { src: mountainsAsset.url, alt: "Mud-volcano mountains near Pasni", caption: "Sculpted mountains, weathered by time", span: "md:col-span-5", ratio: "aspect-[3/4]" },
+  { src: villageAsset.url, alt: "Pasni village at sunset", caption: "The old village wakes at dusk", span: "md:col-span-7", ratio: "aspect-[16/10]" },
+  { src: desertAsset.url, alt: "Desert and distant hills, Pasni", caption: "An endless ripple of dunes", span: "md:col-span-8", ratio: "aspect-[16/9]" },
+  { src: starsAsset.url, alt: "Milky way over the desert near Pasni", caption: "Sailing through time, under the Milky Way", span: "md:col-span-4 md:row-span-2", ratio: "aspect-[3/5]" },
+];
+
+const photographers = [
+  { name: "Ilyas Allah Bakhsh", handle: "ilyasallahbakhsh" },
+  { name: "Hammal Peerjan", handle: "hammalpeerjan" },
+  { name: "Shezad Muhammad Ali", handle: "shezadmuhammadali" },
+];
+
+const learnings = [
+  "The geography and culture of Pasni",
+  "Stories of fishermen, dunes and the sea",
+  "Historical layers of a coastal Baloch town",
+  "Photography as a way of remembering a place",
+  "Why Pasni's beauty deserves the world's attention",
+];
+
+function PasniSite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  // Nav scroll state
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const navLinks = [
-    { href: "#city", label: "City" },
-    { href: "#book", label: "Book" },
-    { href: "#about", label: "About" },
-    { href: "#contact", label: "Contact" },
-  ];
+  // Global mouse → CSS vars for 3D reactivity
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      const x = (e.clientX / window.innerWidth) - 0.5;
+      const y = (e.clientY / window.innerHeight) - 0.5;
+      document.documentElement.style.setProperty("--mx", x.toFixed(3));
+      document.documentElement.style.setProperty("--my", y.toFixed(3));
+    };
+    window.addEventListener("mousemove", onMove);
+    return () => window.removeEventListener("mousemove", onMove);
+  }, []);
+
+  // IntersectionObserver reveal
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>(".reveal");
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { threshold: 0.12 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  // Starfield canvas
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let raf = 0;
+    let stars: { x: number; y: number; r: number; vx: number; vy: number; a: number }[] = [];
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = Math.max(window.innerHeight, 800) * dpr;
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = Math.max(window.innerHeight, 800) + "px";
+      ctx.scale(dpr, dpr);
+      const count = Math.floor((window.innerWidth * window.innerHeight) / 9000);
+      stars = Array.from({ length: Math.min(180, Math.max(60, count)) }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 1.4 + 0.2,
+        vx: (Math.random() - 0.5) * 0.05,
+        vy: (Math.random() - 0.5) * 0.05,
+        a: Math.random() * 0.7 + 0.3,
+      }));
+    };
+
+    const tick = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of stars) {
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.x < 0) s.x = window.innerWidth;
+        if (s.x > window.innerWidth) s.x = 0;
+        if (s.y < 0) s.y = window.innerHeight;
+        if (s.y > window.innerHeight) s.y = 0;
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(255,255,255,${s.a * (0.6 + 0.4 * Math.sin(Date.now() / 800 + s.x))})`;
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    resize();
+    tick();
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <main className="relative min-h-screen bg-black text-white font-sans selection:bg-[#5E0ED7] selection:text-white">
+      {/* ===== NAV ===== */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? "bg-background/85 backdrop-blur-md border-b border-border/60 py-4"
-            : "bg-transparent py-6"
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
+          scrolled ? "bg-black/70 backdrop-blur-xl border-b border-white/10" : "bg-transparent"
         }`}
       >
-        <div className="max-w-[1400px] mx-auto px-6 md:px-10 flex items-center justify-between">
-          <a
-            href="#top"
-            className={`font-display text-xl md:text-2xl tracking-wide transition-colors ${
-              scrolled ? "text-foreground" : "text-background"
-            }`}
-          >
-            Pasni<span className="opacity-60"> — Sailing Through Time</span>
+        <div className="mx-auto max-w-7xl px-6 md:px-10 h-16 flex items-center justify-between">
+          <a href="#top" className="font-display text-2xl tracking-wide">
+            Pasni<span className="italic text-white/60"> — Sailing Through Time</span>
           </a>
-          <nav className="hidden md:flex items-center gap-10">
-            {navLinks.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                className={`text-sm tracking-[0.18em] uppercase transition-colors hover:opacity-70 ${
-                  scrolled ? "text-foreground" : "text-background"
-                }`}
-              >
-                {l.label}
-              </a>
-            ))}
+          <nav className="hidden md:flex items-center gap-8 text-xs uppercase tracking-[0.22em] text-white/70">
+            <a href="#city" className="hover:text-white transition">City</a>
+            <a href="#book" className="hover:text-white transition">Book</a>
+            <a href="#author" className="hover:text-white transition">Author</a>
+            <a href="#developer" className="hover:text-white transition">Developer</a>
+            <a
+              href="mailto:badil.baloch@example.com?subject=Pasni%20Book%20Inquiry"
+              className="px-4 py-2 rounded-full bg-[#5E0ED7] text-white hover:bg-[#7322ed] transition"
+            >
+              Get the Book
+            </a>
           </nav>
           <button
             onClick={() => setMenuOpen((v) => !v)}
-            className={`md:hidden text-sm tracking-[0.18em] uppercase ${
-              scrolled ? "text-foreground" : "text-background"
-            }`}
             aria-label="Toggle menu"
+            className="md:hidden p-2 -mr-2"
           >
-            {menuOpen ? "Close" : "Menu"}
+            <div className="w-6 h-px bg-white mb-1.5" />
+            <div className="w-6 h-px bg-white mb-1.5" />
+            <div className="w-6 h-px bg-white" />
           </button>
         </div>
         {menuOpen && (
-          <div className="md:hidden bg-background border-t border-border mt-4">
-            <nav className="flex flex-col px-6 py-6 gap-4">
-              {navLinks.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="text-sm tracking-[0.18em] uppercase text-foreground"
-                >
-                  {l.label}
-                </a>
-              ))}
-            </nav>
-          </div>
+          <nav className="md:hidden bg-black/95 border-t border-white/10 px-6 py-6 flex flex-col gap-4 text-sm uppercase tracking-[0.22em] text-white/80">
+            <a href="#city" onClick={() => setMenuOpen(false)}>City</a>
+            <a href="#book" onClick={() => setMenuOpen(false)}>Book</a>
+            <a href="#author" onClick={() => setMenuOpen(false)}>Author</a>
+            <a href="#developer" onClick={() => setMenuOpen(false)}>Developer</a>
+            <a
+              href="mailto:badil.baloch@example.com?subject=Pasni%20Book%20Inquiry"
+              className="mt-2 px-4 py-3 rounded-full bg-[#5E0ED7] text-center"
+              onClick={() => setMenuOpen(false)}
+            >
+              Get the Book
+            </a>
+          </nav>
         )}
       </header>
 
-      <section id="top" className="relative h-screen min-h-[640px] w-full overflow-hidden">
+      {/* ===== HERO ===== */}
+      <section id="top" className="relative h-[100svh] min-h-[640px] w-full overflow-hidden">
         <img
-          src={heroImg}
-          alt="Pasni harbour at golden hour"
-          width={1920}
-          height={1280}
-          className="absolute inset-0 w-full h-full object-cover"
+          src={heroAsset.url}
+          alt="Aerial view of Pasni — the city of golden deserts and blue beaches"
+          className="absolute inset-0 h-full w-full object-cover animate-slow-zoom"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-foreground/40 via-foreground/10 to-foreground/60" />
-        <div className="relative z-10 h-full max-w-[1400px] mx-auto px-6 md:px-10 flex flex-col justify-end pb-20 md:pb-28">
-          <p className="text-background/80 text-xs tracking-[0.3em] uppercase mb-5">
-            A Photographic Journey
-          </p>
-          <h1 className="font-display text-background text-5xl sm:text-6xl md:text-8xl lg:text-9xl font-light leading-[0.95] tracking-tight max-w-5xl">
-            Pasni,<br />
-            <span className="italic">Sailing Through Time</span>
-          </h1>
-          <div className="mt-10 flex items-center gap-6">
-            <div className="h-px w-16 bg-background/60" />
-            <p className="text-background/80 text-sm md:text-base max-w-md">
-              The coastal town of Balochistan, told through the salt, light, and silence of its shore.
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black" />
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 w-full h-full pointer-events-none mix-blend-screen opacity-80"
+        />
+        <div className="relative z-10 h-full flex flex-col justify-end pb-20 md:pb-28 px-6 md:px-12 max-w-7xl mx-auto">
+          <div className="reactive-3d" style={{ ["--rx-intensity" as never]: 3, ["--ry-intensity" as never]: 3 }}>
+            <p className="text-xs uppercase tracking-[0.4em] text-white/70 mb-6">
+              Balochistan · Pakistan
             </p>
+            <h1 className="font-display text-[clamp(3.5rem,12vw,11rem)] leading-[0.85] tracking-tight">
+              Pasni
+            </h1>
+            <p className="font-display italic text-[clamp(1.5rem,4vw,3rem)] text-white/85 mt-2">
+              sailing through time
+            </p>
+            <p className="mt-8 max-w-xl text-base md:text-lg text-white/70">
+              The city of <span className="text-white">Golden Deserts</span> and{" "}
+              <span className="text-white">Blue Beaches</span>. A photographic journey by Badil Baloch.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-4">
+              <a
+                href="#book"
+                className="px-7 py-4 rounded-full bg-[#5E0ED7] hover:bg-[#7322ed] transition text-sm uppercase tracking-[0.2em]"
+              >
+                Read the Book
+              </a>
+              <a
+                href="#city"
+                className="px-7 py-4 rounded-full border border-white/30 hover:bg-white/10 transition text-sm uppercase tracking-[0.2em]"
+              >
+                Explore the city
+              </a>
+            </div>
           </div>
         </div>
-        <a
-          href="#city"
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-background/70 text-xs tracking-[0.3em] uppercase animate-pulse"
-        >
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs uppercase tracking-[0.3em] text-white/50 animate-pulse">
           Scroll
-        </a>
-      </section>
-
-      <section id="city" className="py-28 md:py-40 px-6 md:px-10">
-        <div className="max-w-[1400px] mx-auto grid md:grid-cols-12 gap-10 md:gap-16">
-          <div className="md:col-span-4">
-            <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-6">
-              The City
-            </p>
-            <h2 className="font-display text-4xl md:text-5xl font-light leading-tight">
-              Where the desert meets the sea.
-            </h2>
-          </div>
-          <div className="md:col-span-7 md:col-start-6 space-y-6 text-lg leading-relaxed text-foreground/85">
-            <p>
-              Pasni is a small fishing town on the Makran coast of Balochistan, perched between
-              the Arabian Sea and the ancient cliffs that have watched over it for centuries.
-              For generations, its rhythm has been set by the tide, the call of the muezzin, and
-              the slow return of wooden boats at dusk.
-            </p>
-            <p className="text-muted-foreground">
-              This is a place that resists hurry — a place where time itself seems to drift, like
-              a dhow on a quiet sea.
-            </p>
-          </div>
         </div>
       </section>
 
-      <section className="px-6 md:px-10 pb-28 md:pb-40">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="grid grid-cols-12 gap-4 md:gap-6">
-            <figure className="col-span-12 md:col-span-8 aspect-[4/3] overflow-hidden">
-              <img src={cliffsImg} alt="Coastal cliffs" loading="lazy" className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-[1200ms]" />
-            </figure>
-            <figure className="col-span-12 md:col-span-4 aspect-[3/4] overflow-hidden">
-              <img src={boatsImg} alt="Dhows at sunrise" loading="lazy" className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-[1200ms]" />
-            </figure>
-            <figure className="col-span-6 md:col-span-4 aspect-[3/4] overflow-hidden">
-              <img src={streetImg} alt="Old Pasni street" loading="lazy" className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-[1200ms]" />
-            </figure>
-            <figure className="col-span-6 md:col-span-4 aspect-[3/4] overflow-hidden">
-              <img src={netsImg} alt="Fisherman mending nets" loading="lazy" className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-[1200ms]" />
-            </figure>
-            <figure className="col-span-12 md:col-span-4 aspect-[3/4] overflow-hidden">
-              <img src={aerialImg} alt="Aerial of the coast" loading="lazy" className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-[1200ms]" />
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <section id="book" className="bg-secondary py-28 md:py-40 px-6 md:px-10">
-        <div className="max-w-[1400px] mx-auto grid md:grid-cols-12 gap-12 md:gap-20 items-center">
-          <div className="md:col-span-5">
-            <div className="aspect-[3/4] overflow-hidden bg-muted shadow-2xl">
-              <img src={bookCover} alt="Pasni book cover" loading="lazy" className="w-full h-full object-cover" />
-            </div>
-          </div>
-          <div className="md:col-span-6 md:col-start-7">
-            <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-6">The Book</p>
-            <h2 className="font-display text-4xl md:text-6xl font-light leading-[1.05] mb-8">
-              A quiet record of a coast<br />
-              <span className="italic">that remembers everything.</span>
-            </h2>
-            <div className="space-y-5 text-lg leading-relaxed text-foreground/85">
-              <p>
-                <em>Pasni — Sailing Through Time</em> is a photographic essay made over years of
-                returning to the same shore. Page after page, it traces the lives of the
-                fishermen, the patience of the women, and the unchanging mood of the sea.
-              </p>
-              <p className="text-muted-foreground">
-                Printed on heavy uncoated stock, bound in linen, and limited to a small first edition.
-              </p>
-            </div>
-            <blockquote className="mt-10 pl-6 border-l-2 border-accent font-display text-xl md:text-2xl italic text-foreground/90">
-              "The sea does not keep time. It keeps memory."
-            </blockquote>
-          </div>
-        </div>
-      </section>
-
-      <section id="about" className="py-28 md:py-40 px-6 md:px-10">
-        <div className="max-w-[1400px] mx-auto grid md:grid-cols-12 gap-10 md:gap-16">
-          <div className="md:col-span-4">
-            <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-6">The Author</p>
-            <h2 className="font-display text-4xl md:text-5xl font-light leading-tight">Rehan</h2>
-          </div>
-          <div className="md:col-span-7 md:col-start-6 space-y-6 text-lg leading-relaxed text-foreground/85">
-            <p>
-              A photographer drawn to places that move slowly. This book began as a single trip to
-              the harbour and became a years-long conversation with a town that taught him to wait.
-            </p>
-            <p className="text-muted-foreground">Pasni is his first published work.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="contact" className="bg-foreground text-background py-28 md:py-40 px-6 md:px-10">
-        <div className="max-w-[1400px] mx-auto">
-          <p className="text-xs tracking-[0.3em] uppercase text-background/60 mb-8">Inquiries</p>
-          <h2 className="font-display text-4xl md:text-7xl font-light leading-[1.05] mb-16 max-w-4xl">
-            For orders, press, or<br />a conversation about the work.
+      {/* ===== CITY GALLERY ===== */}
+      <section id="city" className="relative py-28 md:py-40 px-6 md:px-12 max-w-7xl mx-auto">
+        <div className="reveal max-w-3xl mb-16 md:mb-24">
+          <p className="text-xs uppercase tracking-[0.4em] text-[#9b7aff] mb-6">The City</p>
+          <h2 className="font-display text-5xl md:text-7xl leading-[0.95]">
+            A coastal town<br />
+            <span className="italic text-white/70">held by dunes and tides.</span>
           </h2>
-          <div className="grid md:grid-cols-3 gap-10 md:gap-16 border-t border-background/20 pt-12">
-            <div>
-              <p className="text-xs tracking-[0.3em] uppercase text-background/50 mb-3">Email</p>
-              <a href="mailto:hello@pasnibook.com" className="text-lg md:text-xl hover:text-accent transition-colors">
-                hello@pasnibook.com
+          <p className="mt-8 text-white/65 text-lg leading-relaxed">
+            Pasni sits where the Arabian Sea meets the Makran desert — a place of fishermen,
+            saltwind, mud volcanoes and silent star-fields. These photographs are a love letter
+            to a town the world rarely sees.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 auto-rows-[180px] md:auto-rows-[220px]">
+          {gallery.map((g, i) => (
+            <figure
+              key={i}
+              className={`reveal group relative overflow-hidden rounded-md ${g.span} ${g.ratio} md:aspect-auto md:h-full`}
+              style={{ transitionDelay: `${(i % 4) * 80}ms` }}
+            >
+              <img
+                src={g.src}
+                alt={g.alt}
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-110"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <figcaption className="absolute bottom-4 left-4 right-4 text-xs uppercase tracking-[0.25em] text-white translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition duration-500">
+                {g.caption}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        {/* Photographer credits */}
+        <div className="reveal mt-20 md:mt-28 border-t border-white/10 pt-12">
+          <p className="text-xs uppercase tracking-[0.4em] text-white/50 mb-8">
+            Photography by
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {photographers.map((p) => (
+              <a
+                key={p.handle}
+                href={`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(p.name)}`}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="group block"
+              >
+                <p className="font-display text-3xl md:text-4xl group-hover:text-[#9b7aff] transition">
+                  {p.name}
+                </p>
+                <p className="mt-2 text-sm text-white/50 group-hover:text-white transition">
+                  Find on Instagram →
+                </p>
               </a>
+            ))}
+          </div>
+          <p className="mt-10 text-xs text-white/40 max-w-2xl leading-relaxed">
+            All photographs featured on this page were sourced from the public Instagram profiles
+            of the photographers above and are used here with appreciation and full credit.
+          </p>
+        </div>
+      </section>
+
+      {/* ===== MARQUEE ===== */}
+      <div className="relative overflow-hidden border-y border-white/10 py-8 bg-black">
+        <div className="flex whitespace-nowrap animate-marquee font-display text-5xl md:text-7xl text-white/90">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <span key={i} className="mx-10 inline-flex items-center gap-10">
+              Pasni <span className="text-[#5E0ED7]">✦</span>
+              <span className="italic text-white/50">sailing through time</span>
+              <span className="text-[#5E0ED7]">✦</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ===== THE BOOK ===== */}
+      <section id="book" className="relative py-28 md:py-40 px-6 md:px-12 max-w-7xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-16 md:gap-24 items-center">
+          <div className="reveal flex justify-center">
+            <div
+              className="reactive-3d w-[280px] md:w-[400px] aspect-[3/4] shadow-[0_30px_80px_-10px_rgba(94,14,215,0.6)]"
+              style={{ ["--rx-intensity" as never]: 8, ["--ry-intensity" as never]: 10 }}
+            >
+              <img
+                src={bookCoverAsset.url}
+                alt="Cover of the book Pasni — Sailing Through Time"
+                className="w-full h-full object-cover rounded-sm"
+              />
             </div>
-            <div>
-              <p className="text-xs tracking-[0.3em] uppercase text-background/50 mb-3">Phone</p>
-              <a href="tel:+920000000000" className="text-lg md:text-xl hover:text-accent transition-colors">
-                +92 000 000 0000
-              </a>
-            </div>
-            <div>
-              <p className="text-xs tracking-[0.3em] uppercase text-background/50 mb-3">Studio</p>
-              <p className="text-lg md:text-xl text-background/90">Karachi, Pakistan</p>
+          </div>
+          <div className="reveal">
+            <p className="text-xs uppercase tracking-[0.4em] text-[#9b7aff] mb-6">The Book</p>
+            <h2 className="font-display text-5xl md:text-6xl leading-[0.95]">
+              Pasni<br />
+              <span className="italic text-white/70">Sailing Through Time</span>
+            </h2>
+            <p className="mt-8 text-white/70 leading-relaxed">
+              A photographic and historical journey through Pasni — its dunes, its fishermen,
+              its silent star-lit nights. The book gathers stories, images and memories of a
+              coastal Baloch town that has been quietly sailing through time.
+            </p>
+            <blockquote className="mt-10 border-l-2 border-[#5E0ED7] pl-6 font-display italic text-2xl text-white/85">
+              "Some places do not change with time — they teach time how to wait."
+            </blockquote>
+
+            <ul className="mt-12 space-y-4">
+              {learnings.map((l) => (
+                <li key={l} className="flex items-start gap-4 text-white/80">
+                  <span className="mt-2 h-px w-6 bg-[#5E0ED7] shrink-0" />
+                  <span>{l}</span>
+                </li>
+              ))}
+            </ul>
+
+            <a
+              href="mailto:badil.baloch@example.com?subject=Pasni%20Book%20Inquiry"
+              className="inline-block mt-12 px-7 py-4 rounded-full bg-[#5E0ED7] hover:bg-[#7322ed] transition text-sm uppercase tracking-[0.2em]"
+            >
+              Inquire about the book
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== AUTHOR ===== */}
+      <section id="author" className="relative py-28 md:py-40 px-6 md:px-12 max-w-7xl mx-auto border-t border-white/10">
+        <div className="grid md:grid-cols-2 gap-16 md:gap-24 items-center">
+          <div className="reveal order-2 md:order-1">
+            <p className="text-xs uppercase tracking-[0.4em] text-[#9b7aff] mb-6">The Author</p>
+            <h2 className="font-display text-5xl md:text-6xl leading-[0.95]">
+              Badil Baloch
+            </h2>
+            <p className="mt-8 text-white/70 leading-relaxed text-lg">
+              Writer, traveller and son of the Makran coast. Badil grew up between the dunes and
+              the sea of Pasni, and now spends his time documenting the people, the silence and
+              the stories of his hometown.
+            </p>
+            <p className="mt-4 text-white/60 leading-relaxed">
+              "Pasni — Sailing Through Time" is his quiet attempt to put a forgotten town on the
+              map of those who care about places worth remembering.
+            </p>
+            <a
+              href="https://www.instagram.com/badilbaloch"
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-3 mt-10 px-7 py-4 rounded-full border border-white/30 hover:bg-white/10 transition text-sm uppercase tracking-[0.2em]"
+            >
+              Follow on Instagram →
+            </a>
+          </div>
+          <div className="reveal order-1 md:order-2 flex justify-center">
+            <div
+              className="reactive-3d w-64 h-64 md:w-96 md:h-96 rounded-full overflow-hidden ring-1 ring-white/15 shadow-[0_30px_80px_-10px_rgba(255,255,255,0.15)]"
+              style={{ ["--rx-intensity" as never]: 6, ["--ry-intensity" as never]: 8 }}
+            >
+              <img src={authorAsset.url} alt="Badil Baloch — author" className="w-full h-full object-cover" />
             </div>
           </div>
         </div>
       </section>
 
-      <footer className="bg-foreground text-background/60 px-6 md:px-10 py-10 border-t border-background/10">
-        <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row justify-between gap-4 text-xs tracking-[0.2em] uppercase">
-          <p>© {new Date().getFullYear()} Pasni — Sailing Through Time</p>
-          <p>All photographs by Rehan</p>
+      {/* ===== DEVELOPER ===== */}
+      <section
+        id="developer"
+        className="relative py-28 md:py-40 px-6 md:px-12 border-t border-white/10 bg-gradient-to-b from-black via-[#1a0440] to-black"
+      >
+        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 md:gap-24 items-center">
+          <div className="reveal flex justify-center">
+            <div
+              className="reactive-3d w-64 h-80 md:w-80 md:h-[28rem] rounded-md overflow-hidden ring-1 ring-[#5E0ED7]/50 shadow-[0_40px_90px_-10px_rgba(94,14,215,0.7)]"
+              style={{ ["--rx-intensity" as never]: 10, ["--ry-intensity" as never]: 12 }}
+            >
+              <img src={developerAsset.url} alt="Baloch Khan KB — developer" className="w-full h-full object-cover" />
+            </div>
+          </div>
+          <div className="reveal">
+            <p className="text-xs uppercase tracking-[0.4em] text-[#c9b3ff] mb-6">Web Developer</p>
+            <h2 className="font-display text-5xl md:text-6xl leading-[0.95]">
+              Baloch Khan KB
+            </h2>
+            <p className="mt-8 text-white/75 leading-relaxed text-lg">
+              Vibe coder, designer and tech enthusiast — currently studying at Bahria University.
+              Built this site as a tribute to Pasni and to a friend's book.
+            </p>
+            <p className="mt-4 text-white/60 leading-relaxed">
+              He loves cinematic interfaces, slow motion, and websites that feel like films.
+            </p>
+            <a
+              href="https://www.instagram.com/balochkhankb"
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-3 mt-10 px-7 py-4 rounded-full bg-[#5E0ED7] hover:bg-[#7322ed] transition text-sm uppercase tracking-[0.2em]"
+            >
+              Follow on Instagram →
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== FOOTER ===== */}
+      <footer className="relative border-t border-white/10 px-6 md:px-12 py-16">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-3 gap-10 text-sm">
+          <div>
+            <p className="font-display text-3xl">Pasni</p>
+            <p className="italic text-white/50 -mt-1">sailing through time</p>
+            <p className="mt-6 text-white/50 leading-relaxed">
+              A photographic book about a quiet coastal town in Balochistan.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs uppercase tracking-[0.3em] text-white/40 mb-4">Connect</p>
+            <ul className="space-y-2">
+              <li>
+                <a href="https://www.instagram.com/badilbaloch" target="_blank" rel="noreferrer noopener" className="hover:text-[#9b7aff]">
+                  @badilbaloch — Author
+                </a>
+              </li>
+              <li>
+                <a href="https://www.instagram.com/balochkhankb" target="_blank" rel="noreferrer noopener" className="hover:text-[#9b7aff]">
+                  @balochkhankb — Developer
+                </a>
+              </li>
+              <li>
+                <a href="mailto:badil.baloch@example.com" className="hover:text-[#9b7aff]">
+                  badil.baloch@example.com
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p className="text-xs uppercase tracking-[0.3em] text-white/40 mb-4">Photography</p>
+            <ul className="space-y-2 text-white/70">
+              {photographers.map((p) => (
+                <li key={p.handle}>{p.name}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row gap-4 justify-between text-xs text-white/40">
+          <p>© {new Date().getFullYear()} Pasni — Sailing Through Time. All rights reserved.</p>
+          <p>Crafted with care in Balochistan.</p>
         </div>
       </footer>
-    </div>
+    </main>
   );
 }
