@@ -406,10 +406,12 @@ function PasniSite() {
             </ul>
 
             <a
-              href="mailto:badil.baloch@example.com?subject=Pasni%20Book%20Inquiry"
-              className="inline-block mt-12 px-7 py-4 rounded-full bg-[#5E0ED7] hover:bg-[#7322ed] transition text-sm uppercase tracking-[0.2em]"
+              href={AUTHOR_IG}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="skeuo-btn inline-block mt-12 px-7 py-4 rounded-full text-sm uppercase tracking-[0.2em]"
             >
-              Inquire about the book
+              Get the book on Instagram →
             </a>
           </div>
         </div>
@@ -513,10 +515,8 @@ function PasniSite() {
                   @balochkhankb — Developer
                 </a>
               </li>
-              <li>
-                <a href="mailto:badil.baloch@example.com" className="hover:text-[#9b7aff]">
-                  badil.baloch@example.com
-                </a>
+              <li className="text-white/40 text-xs uppercase tracking-[0.25em] pt-2">
+                For the book — DM @badilbaloch on Instagram
               </li>
             </ul>
           </div>
