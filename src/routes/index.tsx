@@ -77,6 +77,8 @@ function PasniSite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const dotRef = useRef<HTMLDivElement | null>(null);
+  const ringRef = useRef<HTMLDivElement | null>(null);
 
   // Nav scroll state
   useEffect(() => {
@@ -85,16 +87,52 @@ function PasniSite() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Global mouse → CSS vars for 3D reactivity
+  // Global mouse → CSS vars (3D), custom cursor, glitchy splash trail
   useEffect(() => {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    let rx = window.innerWidth / 2;
+    let ry = window.innerHeight / 2;
+    let dx = rx, dy = ry;
+    let lastSplash = 0;
     const onMove = (e: MouseEvent) => {
       const x = (e.clientX / window.innerWidth) - 0.5;
       const y = (e.clientY / window.innerHeight) - 0.5;
       document.documentElement.style.setProperty("--mx", x.toFixed(3));
       document.documentElement.style.setProperty("--my", y.toFixed(3));
+      rx = e.clientX; ry = e.clientY;
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+      }
+      // glitchy splash burst
+      const now = performance.now();
+      if (now - lastSplash > 60) {
+        lastSplash = now;
+        const s = document.createElement("div");
+        s.className = "cursor-splash";
+        s.style.left = rx + (Math.random() - 0.5) * 14 + "px";
+        s.style.top = ry + (Math.random() - 0.5) * 14 + "px";
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 700);
+      }
+      // hover state
+      const t = e.target as HTMLElement | null;
+      const hover = !!t?.closest("a, button, [role='button'], .hoverable");
+      if (ringRef.current) ringRef.current.classList.toggle("is-hover", hover);
     };
+    const loop = () => {
+      dx += (rx - dx) * 0.18;
+      dy += (ry - dy) * 0.18;
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate(${dx}px, ${dy}px) translate(-50%, -50%)`;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    let raf = requestAnimationFrame(loop);
     window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   // IntersectionObserver reveal
@@ -171,10 +209,14 @@ function PasniSite() {
 
   return (
     <main className="relative min-h-screen bg-black text-white font-sans selection:bg-[#5E0ED7] selection:text-white">
+      {/* ===== Custom cursor ===== */}
+      <div ref={ringRef} className="cursor-ring hidden md:block" aria-hidden />
+      <div ref={dotRef} className="cursor-dot hidden md:block" aria-hidden />
+
       {/* ===== NAV ===== */}
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
-          scrolled ? "bg-black/70 backdrop-blur-xl border-b border-white/10" : "bg-transparent"
+          scrolled ? "glass-soft" : "bg-transparent"
         }`}
       >
         <div className="mx-auto max-w-7xl px-6 md:px-10 h-16 flex items-center justify-between">
