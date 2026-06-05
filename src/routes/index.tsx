@@ -60,16 +60,16 @@ const gallery: GalleryItem[] = [
 ];
 
 const photographers = [
-  { name: "Ilyas Allah Bakhsh", handle: "ilyasallahbakhsh" },
+  { name: "Ilyas Allah Bakhsh", handle: "ilyaasallabashk" },
   { name: "Hammal Peerjan", handle: "hammalpeerjan" },
-  { name: "Shezad Muhammad Ali", handle: "shezadmuhammadali" },
+  { name: "Shehzad Muhammad Ali", handle: "shehzad_mohammad_ali" },
 ];
 
 const learnings = [
   "The geography and culture of Pasni",
   "Stories of fishermen, dunes and the sea",
   "Historical layers of a coastal Baloch town",
-  "Photography as a way of remembering a place",
+  "The people, the language and the rhythm of the coast",
   "Why Pasni's beauty deserves the world's attention",
 ];
 
