@@ -319,44 +319,12 @@ function PasniSite() {
         </div>
       </section>
 
-      {/* ===== CITY GALLERY ===== */}
-      <section id="city" className="relative py-28 md:py-40 px-6 md:px-12 max-w-7xl mx-auto">
-        <div className="reveal max-w-3xl mb-16 md:mb-24">
-          <p className="text-xs uppercase tracking-[0.4em] text-[#9b7aff] mb-6">The City</p>
-          <h2 className="font-display text-5xl md:text-7xl leading-[0.95]">
-            A coastal town<br />
-            <span className="italic text-white/70">held by dunes and tides.</span>
-          </h2>
-          <p className="mt-8 text-white/65 text-lg leading-relaxed">
-            Pasni sits where the Arabian Sea meets the Makran desert — a place of fishermen,
-            saltwind, mud volcanoes and silent star-fields. These photographs are a love letter
-            to a town the world rarely sees.
-          </p>
-        </div>
+      {/* ===== CITY — HORIZONTAL SCROLL GALLERY ===== */}
+      <HorizontalGallery />
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 auto-rows-[180px] md:auto-rows-[220px]">
-          {gallery.map((g, i) => (
-            <figure
-              key={i}
-              className={`reveal group relative overflow-hidden rounded-md ${g.span} ${g.ratio} md:aspect-auto md:h-full`}
-              style={{ transitionDelay: `${(i % 4) * 80}ms` }}
-            >
-              <img
-                src={g.src}
-                alt={g.alt}
-                loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <figcaption className="absolute bottom-4 left-4 right-4 text-xs uppercase tracking-[0.25em] text-white translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition duration-500">
-                {g.caption}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-
-        {/* Photographer credits */}
-        <div className="reveal mt-20 md:mt-28 border-t border-white/10 pt-12">
+      {/* ===== Photographer credits ===== */}
+      <section className="relative px-6 md:px-12 max-w-7xl mx-auto py-20 md:py-28">
+        <div className="reveal border-t border-white/10 pt-12">
           <p className="text-xs uppercase tracking-[0.4em] text-white/50 mb-8">
             Photography by
           </p>
@@ -364,16 +332,16 @@ function PasniSite() {
             {photographers.map((p) => (
               <a
                 key={p.handle}
-                href={`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(p.name)}`}
+                href={`https://www.instagram.com/${p.handle}/`}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="group block"
+                className="group block glass rounded-2xl p-6"
               >
                 <p className="font-display text-3xl md:text-4xl group-hover:text-[#9b7aff] transition">
                   {p.name}
                 </p>
-                <p className="mt-2 text-sm text-white/50 group-hover:text-white transition">
-                  Find on Instagram →
+                <p className="mt-2 text-sm text-white/60 group-hover:text-white transition">
+                  @{p.handle} →
                 </p>
               </a>
             ))}
