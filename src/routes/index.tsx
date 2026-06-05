@@ -14,6 +14,9 @@ import bookCoverAsset from "@/assets/book-cover.jpg.asset.json";
 import authorAsset from "@/assets/author.jpg.asset.json";
 import developerAsset from "@/assets/developer.jpg.asset.json";
 
+const AUTHOR_IG = "https://www.instagram.com/badilbaloch/";
+const DEV_IG = "https://www.instagram.com/balochkhankb/";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -57,16 +60,16 @@ const gallery: GalleryItem[] = [
 ];
 
 const photographers = [
-  { name: "Ilyas Allah Bakhsh", handle: "ilyasallahbakhsh" },
+  { name: "Ilyas Allah Bakhsh", handle: "ilyaasallabashk" },
   { name: "Hammal Peerjan", handle: "hammalpeerjan" },
-  { name: "Shezad Muhammad Ali", handle: "shezadmuhammadali" },
+  { name: "Shehzad Muhammad Ali", handle: "shehzad_mohammad_ali" },
 ];
 
 const learnings = [
   "The geography and culture of Pasni",
   "Stories of fishermen, dunes and the sea",
   "Historical layers of a coastal Baloch town",
-  "Photography as a way of remembering a place",
+  "The people, the language and the rhythm of the coast",
   "Why Pasni's beauty deserves the world's attention",
 ];
 
@@ -74,6 +77,8 @@ function PasniSite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const dotRef = useRef<HTMLDivElement | null>(null);
+  const ringRef = useRef<HTMLDivElement | null>(null);
 
   // Nav scroll state
   useEffect(() => {
@@ -82,16 +87,52 @@ function PasniSite() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Global mouse → CSS vars for 3D reactivity
+  // Global mouse → CSS vars (3D), custom cursor, glitchy splash trail
   useEffect(() => {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    let rx = window.innerWidth / 2;
+    let ry = window.innerHeight / 2;
+    let dx = rx, dy = ry;
+    let lastSplash = 0;
     const onMove = (e: MouseEvent) => {
       const x = (e.clientX / window.innerWidth) - 0.5;
       const y = (e.clientY / window.innerHeight) - 0.5;
       document.documentElement.style.setProperty("--mx", x.toFixed(3));
       document.documentElement.style.setProperty("--my", y.toFixed(3));
+      rx = e.clientX; ry = e.clientY;
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+      }
+      // glitchy splash burst
+      const now = performance.now();
+      if (now - lastSplash > 60) {
+        lastSplash = now;
+        const s = document.createElement("div");
+        s.className = "cursor-splash";
+        s.style.left = rx + (Math.random() - 0.5) * 14 + "px";
+        s.style.top = ry + (Math.random() - 0.5) * 14 + "px";
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 700);
+      }
+      // hover state
+      const t = e.target as HTMLElement | null;
+      const hover = !!t?.closest("a, button, [role='button'], .hoverable");
+      if (ringRef.current) ringRef.current.classList.toggle("is-hover", hover);
     };
+    const loop = () => {
+      dx += (rx - dx) * 0.18;
+      dy += (ry - dy) * 0.18;
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate(${dx}px, ${dy}px) translate(-50%, -50%)`;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    let raf = requestAnimationFrame(loop);
     window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   // IntersectionObserver reveal
@@ -168,14 +209,18 @@ function PasniSite() {
 
   return (
     <main className="relative min-h-screen bg-black text-white font-sans selection:bg-[#5E0ED7] selection:text-white">
+      {/* ===== Custom cursor ===== */}
+      <div ref={ringRef} className="cursor-ring hidden md:block" aria-hidden />
+      <div ref={dotRef} className="cursor-dot hidden md:block" aria-hidden />
+
       {/* ===== NAV ===== */}
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
-          scrolled ? "bg-black/70 backdrop-blur-xl border-b border-white/10" : "bg-transparent"
+          scrolled ? "glass-soft" : "bg-transparent"
         }`}
       >
         <div className="mx-auto max-w-7xl px-6 md:px-10 h-16 flex items-center justify-between">
-          <a href="#top" className="font-display text-2xl tracking-wide">
+          <a href="#top" className="font-display text-2xl tracking-wide glitch" data-text="Pasni">
             Pasni<span className="italic text-white/60"> — Sailing Through Time</span>
           </a>
           <nav className="hidden md:flex items-center gap-8 text-xs uppercase tracking-[0.22em] text-white/70">
@@ -184,8 +229,10 @@ function PasniSite() {
             <a href="#author" className="hover:text-white transition">Author</a>
             <a href="#developer" className="hover:text-white transition">Developer</a>
             <a
-              href="mailto:badil.baloch@example.com?subject=Pasni%20Book%20Inquiry"
-              className="px-4 py-2 rounded-full bg-[#5E0ED7] text-white hover:bg-[#7322ed] transition"
+              href={AUTHOR_IG}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="skeuo-btn px-4 py-2 rounded-full text-white"
             >
               Get the Book
             </a>
@@ -207,8 +254,10 @@ function PasniSite() {
             <a href="#author" onClick={() => setMenuOpen(false)}>Author</a>
             <a href="#developer" onClick={() => setMenuOpen(false)}>Developer</a>
             <a
-              href="mailto:badil.baloch@example.com?subject=Pasni%20Book%20Inquiry"
-              className="mt-2 px-4 py-3 rounded-full bg-[#5E0ED7] text-center"
+              href={AUTHOR_IG}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="skeuo-btn mt-2 px-4 py-3 rounded-full text-center"
               onClick={() => setMenuOpen(false)}
             >
               Get the Book
@@ -229,31 +278,36 @@ function PasniSite() {
           ref={canvasRef}
           className="absolute inset-0 w-full h-full pointer-events-none mix-blend-screen opacity-80"
         />
+        {/* Opening doors reveal */}
+        <div className="intro-door-l absolute inset-y-0 left-0 w-1/2 bg-black z-20 border-r border-white/10" />
+        <div className="intro-door-r absolute inset-y-0 right-0 w-1/2 bg-black z-20 border-l border-white/10" />
         <div className="relative z-10 h-full flex flex-col justify-end pb-20 md:pb-28 px-6 md:px-12 max-w-7xl mx-auto">
           <div className="reactive-3d" style={{ ["--rx-intensity" as never]: 3, ["--ry-intensity" as never]: 3 }}>
-            <p className="text-xs uppercase tracking-[0.4em] text-white/70 mb-6">
+            <p className="intro-meta text-xs uppercase tracking-[0.4em] text-white/70 mb-6">
               Balochistan · Pakistan
             </p>
-            <h1 className="font-display text-[clamp(3.5rem,12vw,11rem)] leading-[0.85] tracking-tight">
+            <h1 className="intro-title font-display text-[clamp(3.5rem,12vw,11rem)] leading-[0.85] tracking-tight glitch" data-text="Pasni">
               Pasni
             </h1>
-            <p className="font-display italic text-[clamp(1.5rem,4vw,3rem)] text-white/85 mt-2">
+            <p className="intro-sub font-display italic text-[clamp(1.5rem,4vw,3rem)] text-white/85 mt-2">
               sailing through time
             </p>
-            <p className="mt-8 max-w-xl text-base md:text-lg text-white/70">
+            <p className="intro-meta mt-8 max-w-xl text-base md:text-lg text-white/70">
               The city of <span className="text-white">Golden Deserts</span> and{" "}
-              <span className="text-white">Blue Beaches</span>. A photographic journey by Badil Baloch.
+              <span className="text-white">Blue Beaches</span> — a book by Badil Baloch about the city of Pasni.
             </p>
-            <div className="mt-10 flex flex-wrap gap-4">
+            <div className="intro-meta mt-10 flex flex-wrap gap-4">
               <a
-                href="#book"
-                className="px-7 py-4 rounded-full bg-[#5E0ED7] hover:bg-[#7322ed] transition text-sm uppercase tracking-[0.2em]"
+                href={AUTHOR_IG}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="skeuo-btn px-7 py-4 rounded-full text-sm uppercase tracking-[0.2em]"
               >
-                Read the Book
+                Get the Book
               </a>
               <a
                 href="#city"
-                className="px-7 py-4 rounded-full border border-white/30 hover:bg-white/10 transition text-sm uppercase tracking-[0.2em]"
+                className="glass px-7 py-4 rounded-full text-sm uppercase tracking-[0.2em]"
               >
                 Explore the city
               </a>
@@ -265,44 +319,12 @@ function PasniSite() {
         </div>
       </section>
 
-      {/* ===== CITY GALLERY ===== */}
-      <section id="city" className="relative py-28 md:py-40 px-6 md:px-12 max-w-7xl mx-auto">
-        <div className="reveal max-w-3xl mb-16 md:mb-24">
-          <p className="text-xs uppercase tracking-[0.4em] text-[#9b7aff] mb-6">The City</p>
-          <h2 className="font-display text-5xl md:text-7xl leading-[0.95]">
-            A coastal town<br />
-            <span className="italic text-white/70">held by dunes and tides.</span>
-          </h2>
-          <p className="mt-8 text-white/65 text-lg leading-relaxed">
-            Pasni sits where the Arabian Sea meets the Makran desert — a place of fishermen,
-            saltwind, mud volcanoes and silent star-fields. These photographs are a love letter
-            to a town the world rarely sees.
-          </p>
-        </div>
+      {/* ===== CITY — HORIZONTAL SCROLL GALLERY ===== */}
+      <HorizontalGallery />
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 auto-rows-[180px] md:auto-rows-[220px]">
-          {gallery.map((g, i) => (
-            <figure
-              key={i}
-              className={`reveal group relative overflow-hidden rounded-md ${g.span} ${g.ratio} md:aspect-auto md:h-full`}
-              style={{ transitionDelay: `${(i % 4) * 80}ms` }}
-            >
-              <img
-                src={g.src}
-                alt={g.alt}
-                loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <figcaption className="absolute bottom-4 left-4 right-4 text-xs uppercase tracking-[0.25em] text-white translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition duration-500">
-                {g.caption}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-
-        {/* Photographer credits */}
-        <div className="reveal mt-20 md:mt-28 border-t border-white/10 pt-12">
+      {/* ===== Photographer credits ===== */}
+      <section className="relative px-6 md:px-12 max-w-7xl mx-auto py-20 md:py-28">
+        <div className="reveal border-t border-white/10 pt-12">
           <p className="text-xs uppercase tracking-[0.4em] text-white/50 mb-8">
             Photography by
           </p>
@@ -310,16 +332,16 @@ function PasniSite() {
             {photographers.map((p) => (
               <a
                 key={p.handle}
-                href={`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(p.name)}`}
+                href={`https://www.instagram.com/${p.handle}/`}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="group block"
+                className="group block glass rounded-2xl p-6"
               >
                 <p className="font-display text-3xl md:text-4xl group-hover:text-[#9b7aff] transition">
                   {p.name}
                 </p>
-                <p className="mt-2 text-sm text-white/50 group-hover:text-white transition">
-                  Find on Instagram →
+                <p className="mt-2 text-sm text-white/60 group-hover:text-white transition">
+                  @{p.handle} →
                 </p>
               </a>
             ))}
@@ -384,10 +406,12 @@ function PasniSite() {
             </ul>
 
             <a
-              href="mailto:badil.baloch@example.com?subject=Pasni%20Book%20Inquiry"
-              className="inline-block mt-12 px-7 py-4 rounded-full bg-[#5E0ED7] hover:bg-[#7322ed] transition text-sm uppercase tracking-[0.2em]"
+              href={AUTHOR_IG}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="skeuo-btn inline-block mt-12 px-7 py-4 rounded-full text-sm uppercase tracking-[0.2em]"
             >
-              Inquire about the book
+              Get the book on Instagram →
             </a>
           </div>
         </div>
@@ -491,10 +515,8 @@ function PasniSite() {
                   @balochkhankb — Developer
                 </a>
               </li>
-              <li>
-                <a href="mailto:badil.baloch@example.com" className="hover:text-[#9b7aff]">
-                  badil.baloch@example.com
-                </a>
+              <li className="text-white/40 text-xs uppercase tracking-[0.25em] pt-2">
+                For the book — DM @badilbaloch on Instagram
               </li>
             </ul>
           </div>
@@ -513,5 +535,105 @@ function PasniSite() {
         </div>
       </footer>
     </main>
+  );
+}
+
+/* ===== Horizontal scroll-snap gallery =====
+   Sticky viewport with a horizontal track that translates as you scroll
+   vertically through the section, revealing photos one by one. */
+function HorizontalGallery() {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const track = trackRef.current;
+    if (!wrap || !track) return;
+
+    const onScroll = () => {
+      const rect = wrap.getBoundingClientRect();
+      const total = wrap.offsetHeight - window.innerHeight;
+      const scrolled = Math.min(Math.max(-rect.top, 0), total);
+      const p = total > 0 ? scrolled / total : 0;
+      setProgress(p);
+      const max = track.scrollWidth - window.innerWidth;
+      track.style.transform = `translate3d(${-p * max}px, 0, 0)`;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  return (
+    <section
+      id="city"
+      ref={wrapRef}
+      className="relative"
+      style={{ height: `${gallery.length * 70}vh` }}
+    >
+      <div className="sticky top-0 h-screen overflow-hidden flex flex-col">
+        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,rgba(94,14,215,0.18),transparent_60%)]" />
+
+        <div className="relative z-10 px-6 md:px-12 pt-24 md:pt-28 max-w-7xl mx-auto w-full">
+          <p className="text-xs uppercase tracking-[0.4em] text-[#9b7aff] mb-4">The City</p>
+          <h2 className="font-display text-4xl md:text-6xl leading-[0.95]">
+            Pasni, <span className="italic text-white/70">frame by frame.</span>
+          </h2>
+          <p className="mt-4 max-w-xl text-white/60 text-sm md:text-base">
+            Scroll to drift along the coast — every frame is another corner of the city.
+          </p>
+        </div>
+
+        <div className="relative flex-1 flex items-center mt-6 md:mt-10">
+          <div
+            ref={trackRef}
+            className="flex gap-6 md:gap-10 px-6 md:px-16 will-change-transform"
+            style={{ transition: "transform 80ms linear" }}
+          >
+            {gallery.map((g, i) => (
+              <figure
+                key={i}
+                className="relative shrink-0 w-[80vw] md:w-[55vw] h-[58vh] md:h-[68vh] overflow-hidden rounded-2xl glass hoverable"
+              >
+                <img
+                  src={g.src}
+                  alt={g.alt}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                <figcaption className="absolute bottom-6 left-6 right-6">
+                  <p className="text-[10px] uppercase tracking-[0.4em] text-white/60">
+                    Frame {String(i + 1).padStart(2, "0")} / {String(gallery.length).padStart(2, "0")}
+                  </p>
+                  <p className="font-display text-2xl md:text-3xl mt-2 text-white">
+                    {g.caption}
+                  </p>
+                </figcaption>
+              </figure>
+            ))}
+            <div className="shrink-0 w-[20vw]" />
+          </div>
+        </div>
+
+        {/* Progress bar */}
+        <div className="relative z-10 px-6 md:px-12 max-w-7xl mx-auto w-full pb-10">
+          <div className="h-px w-full bg-white/10 overflow-hidden">
+            <div
+              className="h-px bg-[#9b7aff]"
+              style={{ width: `${progress * 100}%`, transition: "width 80ms linear" }}
+            />
+          </div>
+          <p className="mt-3 text-[10px] uppercase tracking-[0.4em] text-white/40">
+            Keep scrolling — {Math.round(progress * 100)}%
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
