@@ -278,31 +278,36 @@ function PasniSite() {
           ref={canvasRef}
           className="absolute inset-0 w-full h-full pointer-events-none mix-blend-screen opacity-80"
         />
+        {/* Opening doors reveal */}
+        <div className="intro-door-l absolute inset-y-0 left-0 w-1/2 bg-black z-20 border-r border-white/10" />
+        <div className="intro-door-r absolute inset-y-0 right-0 w-1/2 bg-black z-20 border-l border-white/10" />
         <div className="relative z-10 h-full flex flex-col justify-end pb-20 md:pb-28 px-6 md:px-12 max-w-7xl mx-auto">
           <div className="reactive-3d" style={{ ["--rx-intensity" as never]: 3, ["--ry-intensity" as never]: 3 }}>
-            <p className="text-xs uppercase tracking-[0.4em] text-white/70 mb-6">
+            <p className="intro-meta text-xs uppercase tracking-[0.4em] text-white/70 mb-6">
               Balochistan · Pakistan
             </p>
-            <h1 className="font-display text-[clamp(3.5rem,12vw,11rem)] leading-[0.85] tracking-tight">
+            <h1 className="intro-title font-display text-[clamp(3.5rem,12vw,11rem)] leading-[0.85] tracking-tight glitch" data-text="Pasni">
               Pasni
             </h1>
-            <p className="font-display italic text-[clamp(1.5rem,4vw,3rem)] text-white/85 mt-2">
+            <p className="intro-sub font-display italic text-[clamp(1.5rem,4vw,3rem)] text-white/85 mt-2">
               sailing through time
             </p>
-            <p className="mt-8 max-w-xl text-base md:text-lg text-white/70">
+            <p className="intro-meta mt-8 max-w-xl text-base md:text-lg text-white/70">
               The city of <span className="text-white">Golden Deserts</span> and{" "}
-              <span className="text-white">Blue Beaches</span>. A photographic journey by Badil Baloch.
+              <span className="text-white">Blue Beaches</span> — a book by Badil Baloch about the city of Pasni.
             </p>
-            <div className="mt-10 flex flex-wrap gap-4">
+            <div className="intro-meta mt-10 flex flex-wrap gap-4">
               <a
-                href="#book"
-                className="px-7 py-4 rounded-full bg-[#5E0ED7] hover:bg-[#7322ed] transition text-sm uppercase tracking-[0.2em]"
+                href={AUTHOR_IG}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="skeuo-btn px-7 py-4 rounded-full text-sm uppercase tracking-[0.2em]"
               >
-                Read the Book
+                Get the Book
               </a>
               <a
                 href="#city"
-                className="px-7 py-4 rounded-full border border-white/30 hover:bg-white/10 transition text-sm uppercase tracking-[0.2em]"
+                className="glass px-7 py-4 rounded-full text-sm uppercase tracking-[0.2em]"
               >
                 Explore the city
               </a>
