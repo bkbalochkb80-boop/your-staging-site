@@ -1,50 +1,46 @@
-## Pasni, Sailing Through Time — Book Showcase Site
+## Pasni — Sailing Through Time: full 3D-reactive rebuild
 
-A single long-scroll landing page, minimal and image-led, in the spirit of truestaging.co.uk: lots of whitespace, large full-bleed photography, clean sans-serif typography, restrained motion, sticky top nav with anchor links.
+Rebuild the single-page site from scratch in the dark, cinematic, 3D-reactive style from `COMPLETE_WEBSITE_PROMPT.md`, using all uploaded photos and crediting the three Instagram photographers.
 
-### Page sections (top to bottom)
+### Assets to upload to CDN
+All via `lovable-assets` from `/mnt/user-uploads/`:
+- `IMG_9247.jpg` → book cover
+- `IMG_9859.jpg` → author (Badil Baloch)
+- `IMG_7443_2.heic` → developer (converted to JPG)
+- **`IMG_9892.jpg` → hero background** (Pasni aerial — "city of Golden Deserts & blue Beaches")
+- `IMG_9888, 9889, 9890, 9891, 9893, 9894, 9895, 9896` → city gallery
 
-1. **Sticky top nav** — Book title (left), anchor links: City · Book · About · Contact
-2. **Hero** — Full-bleed image of Pasni, large title "Pasni — Sailing Through Time", short tagline, subtle scroll cue
-3. **Intro / About the city** — Short paragraph about Pasni (coastal town, Balochistan, fishing harbour, history)
-4. **City Preview gallery** — Editorial photo grid of Pasni (sea, boats, streets, people, landscape) — mix of large and small tiles, like truestaging's portfolio
-5. **The Book** — Cover image alongside description: what it covers, why it was made, who it's for. Pull quotes / chapter teaser
-6. **About the author** — Portrait + short bio
-7. **Inquiry / Contact** — Email, phone, social handles. No form — just contact details with copy-to-clipboard
-8. **Footer** — Book title, year, simple credits
+Old `src/assets/*.jpg` (generated placeholder photos) will be deleted.
 
-### Visual direction
+### Sections (single scroll)
 
-- Palette: off-white background, deep charcoal text, single warm accent (sandy/sea-tone) — neutral editorial like truestaging
-- Type: clean sans-serif (Inter or similar) for body; slightly heavier sans display for headings. Generous line-height
-- Layout: wide max-width container (~1280px), large vertical rhythm between sections
-- Motion: subtle fade/slide-in on scroll, smooth scroll for anchor links — nothing flashy
-- Imagery: full-bleed hero, asymmetric editorial grid for gallery
+1. **Sticky nav** — "Pasni" wordmark + anchor links (City · Book · Author · Developer)
+2. **Hero (#book)** — Full-bleed `IMG_9892` with dark gradient + animated starfield canvas overlay. Headline "PASNI" (Instrument Serif, clip-reveal) + "Sailing Through Time" italic. Tagline "The city of Golden Deserts & blue Beaches." CTA "Get the Book" → mailto inquiry. Subtle 3D tilt on hero copy.
+3. **City Gallery (#city)** — NEW section. Asymmetric grid of the 8 city photos with hover zoom + scroll fade-in. Caption pulled from `IMG_9891` ("Do Jamki, Pasni, Balochistan"). Below the grid: photo credits block — "Photography by" → @ilyas_allah_bakhsh · @hammal_peerjan · @shezad_muhammad_ali (linked to Instagram search).
+4. **The Book** — Cover (3D reactive float, 4deg) + description from checklist + pull quote.
+5. **What You'll Learn** — 5 outcomes from PRD with checkmark icons, staggered fade-in.
+6. **About the Author (#author)** — Badil Baloch photo (3D reactive 6deg, circular) + bio + Instagram button.
+7. **Web Developer (#developer)** — Baloch Khan KB photo (3D reactive 8deg) + "Vibe coder & tech enthusiast at Bahria University" + Instagram button. Purple `#5E0ED7` accent block.
+8. **Footer** — Two Instagram CTAs (author + dev), photographer credits repeated, © year.
 
-### Content needed from you
+### Visual system
 
-To replace placeholders, I'll need:
-- ~10–15 photos of Pasni (hero + gallery)
-- Book cover image
-- Author photo + short bio (2–3 sentences)
-- Short "About the city" paragraph (2–4 sentences)
-- Book description (3–5 sentences) + optional pull quote
-- Contact details: email, phone, social links
+- **Background:** pure black `#000`
+- **Text:** white + `white/40–80` opacity scale
+- **Accent:** deep purple `#5E0ED7` (dev section + CTAs)
+- **Type:** Instrument Serif (display, italic for emphasis) + Inter (body/nav, uppercase tracking-widest for labels). Loaded via `<link>` in `__root.tsx` (never via `@import` in styles.css — Tailwind v4 build breaks on remote `@import`).
+- **3D reactive engine:** root `mousemove` → sets `--mx`/`--my` CSS vars on `:root`. `.reactive-3d` class applies `perspective(1000px) rotateX/Y` with per-element `--intensity`. Disabled under `@media (pointer: coarse)`.
+- **Starfield:** canvas with ~120 drifting white particles behind hero.
+- **Motion:** IntersectionObserver-driven fade/slide-in for sections; hover scale on images and buttons.
+- **Responsive:** mobile-first; nav collapses to hamburger; grid → single column; type scales with `clamp()`.
 
-If you don't have everything yet, I'll use tasteful placeholders you can swap later.
+### Files touched
+- `src/styles.css` — replace editorial palette with black/purple system + `.reactive-3d` utility + `@theme` tokens for Instrument Serif / Inter.
+- `src/routes/__root.tsx` — swap Google Font links to Instrument Serif + Inter; update meta.
+- `src/routes/index.tsx` — full rewrite (hero, gallery, book, learn, author, developer, footer + starfield canvas + 3D engine).
+- `src/assets/` — add 12 new `.asset.json` pointers; remove old `hero-pasni.jpg`, `gallery-*.jpg`, `book-cover.jpg`.
 
-### Technical notes
-
-- TanStack Start, single route `/` with anchor sections (you confirmed one-page scroll)
-- Tailwind v4 with semantic tokens defined in `src/styles.css` (no hardcoded colors)
-- Smooth-scroll anchor navigation
-- SEO: proper `<title>`, meta description, og tags on the index route
-- Responsive: mobile-first, hamburger nav on small screens
-- No backend, no database, no forms — fully static
-
-### Out of scope (can be added later)
-
-- E-commerce / Stripe checkout
-- Contact form with email delivery
-- CMS for editing content without code
-- Multi-language support
+### Out of scope (per your earlier decisions)
+- No videos (the PRD calls for hero/feature videos but you haven't supplied any — using stills + starfield instead). If you later send MP4s I can drop them in.
+- No purchase checkout — "Get the Book" opens an email inquiry.
+- No contact form.

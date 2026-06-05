@@ -63,26 +63,26 @@
 
 :root {
   --radius: 0.25rem;
-  /* Editorial palette: off-white paper, deep charcoal ink, warm sand accent */
-  --background: oklch(0.978 0.006 80);
-  --foreground: oklch(0.22 0.012 60);
-  --card: oklch(0.978 0.006 80);
-  --card-foreground: oklch(0.22 0.012 60);
-  --popover: oklch(0.978 0.006 80);
-  --popover-foreground: oklch(0.22 0.012 60);
-  --primary: oklch(0.22 0.012 60);
-  --primary-foreground: oklch(0.978 0.006 80);
-  --secondary: oklch(0.94 0.012 75);
-  --secondary-foreground: oklch(0.22 0.012 60);
-  --muted: oklch(0.94 0.012 75);
-  --muted-foreground: oklch(0.48 0.018 65);
-  --accent: oklch(0.68 0.09 55);
-  --accent-foreground: oklch(0.978 0.006 80);
+  /* Cinematic dark: pure black + deep violet accent */
+  --background: oklch(0 0 0);
+  --foreground: oklch(0.98 0 0);
+  --card: oklch(0.04 0 0);
+  --card-foreground: oklch(0.98 0 0);
+  --popover: oklch(0.04 0 0);
+  --popover-foreground: oklch(0.98 0 0);
+  --primary: oklch(0.42 0.27 295);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.12 0 0);
+  --secondary-foreground: oklch(0.98 0 0);
+  --muted: oklch(0.12 0 0);
+  --muted-foreground: oklch(0.62 0 0);
+  --accent: oklch(0.42 0.27 295);
+  --accent-foreground: oklch(0.98 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.88 0.012 70);
-  --input: oklch(0.88 0.012 70);
-  --ring: oklch(0.68 0.09 55);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.42 0.27 295);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -99,8 +99,9 @@
 }
 
 @theme {
-  --font-display: "Cormorant Garamond", "Times New Roman", serif;
+  --font-display: "Instrument Serif", "Times New Roman", serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --color-violet: #5E0ED7;
 }
 
 .dark {
@@ -149,9 +150,65 @@
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
 
   html {
     scroll-behavior: smooth;
+    background: #000;
   }
+}
+
+/* ===== 3D reactive mouse-tilt engine =====
+   JS sets --mx and --my on :root (range -0.5..0.5). Elements opt in with
+   .reactive-3d and set --rx-intensity / --ry-intensity for rotation strength. */
+:root {
+  --mx: 0;
+  --my: 0;
+}
+
+.reactive-3d {
+  --rx-intensity: 6;
+  --ry-intensity: 6;
+  transform: perspective(1000px)
+    rotateX(calc(var(--my) * var(--rx-intensity) * -1deg))
+    rotateY(calc(var(--mx) * var(--ry-intensity) * 1deg));
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+  will-change: transform;
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .reactive-3d {
+    transform: none;
+  }
+}
+
+/* Reveal-on-scroll utility */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s ease-out, transform 0.9s ease-out;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Slow zoom on hero */
+@keyframes slow-zoom {
+  from { transform: scale(1.05); }
+  to { transform: scale(1.15); }
+}
+.animate-slow-zoom {
+  animation: slow-zoom 18s ease-in-out infinite alternate;
+}
+
+/* Marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 40s linear infinite;
 }
