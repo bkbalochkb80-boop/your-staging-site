@@ -537,3 +537,103 @@ function PasniSite() {
     </main>
   );
 }
+
+/* ===== Horizontal scroll-snap gallery =====
+   Sticky viewport with a horizontal track that translates as you scroll
+   vertically through the section, revealing photos one by one. */
+function HorizontalGallery() {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const track = trackRef.current;
+    if (!wrap || !track) return;
+
+    const onScroll = () => {
+      const rect = wrap.getBoundingClientRect();
+      const total = wrap.offsetHeight - window.innerHeight;
+      const scrolled = Math.min(Math.max(-rect.top, 0), total);
+      const p = total > 0 ? scrolled / total : 0;
+      setProgress(p);
+      const max = track.scrollWidth - window.innerWidth;
+      track.style.transform = `translate3d(${-p * max}px, 0, 0)`;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  return (
+    <section
+      id="city"
+      ref={wrapRef}
+      className="relative"
+      style={{ height: `${gallery.length * 70}vh` }}
+    >
+      <div className="sticky top-0 h-screen overflow-hidden flex flex-col">
+        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,rgba(94,14,215,0.18),transparent_60%)]" />
+
+        <div className="relative z-10 px-6 md:px-12 pt-24 md:pt-28 max-w-7xl mx-auto w-full">
+          <p className="text-xs uppercase tracking-[0.4em] text-[#9b7aff] mb-4">The City</p>
+          <h2 className="font-display text-4xl md:text-6xl leading-[0.95]">
+            Pasni, <span className="italic text-white/70">frame by frame.</span>
+          </h2>
+          <p className="mt-4 max-w-xl text-white/60 text-sm md:text-base">
+            Scroll to drift along the coast — every frame is another corner of the city.
+          </p>
+        </div>
+
+        <div className="relative flex-1 flex items-center mt-6 md:mt-10">
+          <div
+            ref={trackRef}
+            className="flex gap-6 md:gap-10 px-6 md:px-16 will-change-transform"
+            style={{ transition: "transform 80ms linear" }}
+          >
+            {gallery.map((g, i) => (
+              <figure
+                key={i}
+                className="relative shrink-0 w-[80vw] md:w-[55vw] h-[58vh] md:h-[68vh] overflow-hidden rounded-2xl glass hoverable"
+              >
+                <img
+                  src={g.src}
+                  alt={g.alt}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                <figcaption className="absolute bottom-6 left-6 right-6">
+                  <p className="text-[10px] uppercase tracking-[0.4em] text-white/60">
+                    Frame {String(i + 1).padStart(2, "0")} / {String(gallery.length).padStart(2, "0")}
+                  </p>
+                  <p className="font-display text-2xl md:text-3xl mt-2 text-white">
+                    {g.caption}
+                  </p>
+                </figcaption>
+              </figure>
+            ))}
+            <div className="shrink-0 w-[20vw]" />
+          </div>
+        </div>
+
+        {/* Progress bar */}
+        <div className="relative z-10 px-6 md:px-12 max-w-7xl mx-auto w-full pb-10">
+          <div className="h-px w-full bg-white/10 overflow-hidden">
+            <div
+              className="h-px bg-[#9b7aff]"
+              style={{ width: `${progress * 100}%`, transition: "width 80ms linear" }}
+            />
+          </div>
+          <p className="mt-3 text-[10px] uppercase tracking-[0.4em] text-white/40">
+            Keep scrolling — {Math.round(progress * 100)}%
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
