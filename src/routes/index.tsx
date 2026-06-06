@@ -14,8 +14,8 @@ import bookCoverAsset from "@/assets/book-cover.jpg.asset.json";
 import authorAsset from "@/assets/author.jpg.asset.json";
 import developerAsset from "@/assets/developer.jpg.asset.json";
 
-const AUTHOR_IG = "https://www.instagram.com/badilbaloch/";
-const DEV_IG = "https://www.instagram.com/balochkhankb/";
+const AUTHOR_IG = "https://www.instagram.com/badil_baloch/";
+const DEV_IG = "https://www.instagram.com/balochkhankb8/";
 
 export const Route = createFileRoute("/")({
   head: () => ({
