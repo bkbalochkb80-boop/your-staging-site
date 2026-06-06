@@ -78,11 +78,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Pasni — Sailing Through Time" },
-      { name: "description", content: "A photographic journey through Pasni, the timeless coastal town of Balochistan." },
+      { name: "description", content: "A book about  Pasni, the timeless coastal town of Balochistan." },
       { property: "og:title", content: "Pasni — Sailing Through Time" },
-      { property: "og:description", content: "A photographic journey through Pasni, the timeless coastal town of Balochistan." },
+      { property: "og:description", content: "A book about  Pasni, the timeless coastal town of Balochistan." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Pasni — Sailing Through Time" },
+      { name: "twitter:description", content: "A book about  Pasni, the timeless coastal town of Balochistan." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/75008086-4d82-4123-9cef-4c0475738164/id-preview-eaaaf1a0--9d36c0ed-c6d4-497e-aafc-5f6b87c5e051.lovable.app-1780767133122.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/75008086-4d82-4123-9cef-4c0475738164/id-preview-eaaaf1a0--9d36c0ed-c6d4-497e-aafc-5f6b87c5e051.lovable.app-1780767133122.png" },
     ],
     links: [
       {
