@@ -378,6 +378,15 @@
 .h-gallery::-webkit-scrollbar { display: none; }
 .h-gallery > * { scroll-snap-align: center; }
 
+/* Gallery card — no backdrop-filter (opaque image), avoids mobile blur jank */
+.gallery-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.10);
+  box-shadow: 0 30px 80px -30px rgba(94,14,215,0.45);
+  transform: translateZ(0);
+  contain: layout paint;
+}
+
 /* Floating gentle bob for 3D objects */
 @keyframes floaty {
   0%, 100% { transform: translateY(0); }
