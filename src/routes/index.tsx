@@ -615,6 +615,8 @@ function PasniSite() {
 function HorizontalGallery() {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const pctRef = useRef<HTMLSpanElement | null>(null);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -622,16 +624,30 @@ function HorizontalGallery() {
     const track = trackRef.current;
     if (!wrap || !track) return;
 
-    const onScroll = () => {
+    let ticking = false;
+    let lastP = -1;
+    const compute = () => {
+      ticking = false;
       const rect = wrap.getBoundingClientRect();
       const total = wrap.offsetHeight - window.innerHeight;
       const scrolled = Math.min(Math.max(-rect.top, 0), total);
       const p = total > 0 ? scrolled / total : 0;
-      setProgress(p);
       const max = track.scrollWidth - window.innerWidth;
       track.style.transform = `translate3d(${-p * max}px, 0, 0)`;
+      if (barRef.current) barRef.current.style.width = `${p * 100}%`;
+      if (pctRef.current) pctRef.current.textContent = `${Math.round(p * 100)}%`;
+      // Throttle React state updates so the bar text only re-renders occasionally
+      if (Math.abs(p - lastP) > 0.05 || p === 0 || p === 1) {
+        lastP = p;
+        setProgress(p);
+      }
     };
-    onScroll();
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(compute);
+    };
+    compute();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
@@ -664,12 +680,11 @@ function HorizontalGallery() {
           <div
             ref={trackRef}
             className="flex gap-6 md:gap-10 px-6 md:px-16 will-change-transform"
-            style={{ transition: "transform 80ms linear" }}
           >
             {gallery.map((g, i) => (
               <figure
                 key={i}
-                className="relative shrink-0 w-[80vw] md:w-[55vw] h-[58vh] md:h-[68vh] overflow-hidden rounded-2xl glass hoverable"
+                className="relative shrink-0 w-[80vw] md:w-[55vw] h-[58vh] md:h-[68vh] overflow-hidden rounded-2xl gallery-card hoverable"
               >
                 <img
                   src={g.src}
@@ -696,12 +711,13 @@ function HorizontalGallery() {
         <div className="relative z-10 px-6 md:px-12 max-w-7xl mx-auto w-full pb-10">
           <div className="h-px w-full bg-white/10 overflow-hidden">
             <div
+              ref={barRef}
               className="h-px bg-[#9b7aff]"
-              style={{ width: `${progress * 100}%`, transition: "width 80ms linear" }}
+              style={{ width: `${progress * 100}%` }}
             />
           </div>
           <p className="mt-3 text-[10px] uppercase tracking-[0.4em] text-white/40">
-            Keep scrolling — {Math.round(progress * 100)}%
+            Keep scrolling — <span ref={pctRef}>{Math.round(progress * 100)}%</span>
           </p>
         </div>
       </div>
