@@ -79,6 +79,7 @@ function PasniSite() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
+  const glowRef = useRef<HTMLDivElement | null>(null);
 
   // Nav scroll state
   useEffect(() => {
@@ -87,51 +88,120 @@ function PasniSite() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Global mouse → CSS vars (3D), custom cursor, glitchy splash trail
+  // Premium cursor (desktop) + touch ripple (mobile)
   useEffect(() => {
-    if (window.matchMedia("(pointer: coarse)").matches) return;
-    let rx = window.innerWidth / 2;
-    let ry = window.innerHeight / 2;
-    let dx = rx, dy = ry;
-    let lastSplash = 0;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // --- Touch devices: tap ripple feedback only, no custom cursor ---
+    if (coarse) {
+      const onTouch = (e: TouchEvent) => {
+        const t = e.changedTouches[0];
+        if (!t) return;
+        const r = document.createElement("div");
+        r.className = "tap-ripple";
+        r.style.left = t.clientX + "px";
+        r.style.top = t.clientY + "px";
+        r.style.transform = "translate(-50%, -50%)";
+        document.body.appendChild(r);
+        setTimeout(() => r.remove(), 650);
+      };
+      window.addEventListener("touchstart", onTouch, { passive: true });
+      return () => window.removeEventListener("touchstart", onTouch);
+    }
+
+    // --- Desktop: smooth lerped cursor with dot, ring, glow halo, trail ---
+    let tx = window.innerWidth / 2;
+    let ty = window.innerHeight / 2;
+    let dx = tx, dy = ty;      // dot (fast)
+    let rxp = tx, ryp = ty;    // ring (medium)
+    let gxp = tx, gyp = ty;    // glow (slow)
+    let lastTrail = 0;
+    let isDown = false;
+
     const onMove = (e: MouseEvent) => {
-      const x = (e.clientX / window.innerWidth) - 0.5;
-      const y = (e.clientY / window.innerHeight) - 0.5;
+      tx = e.clientX; ty = e.clientY;
+
+      // 3D parallax vars
+      const x = (tx / window.innerWidth) - 0.5;
+      const y = (ty / window.innerHeight) - 0.5;
       document.documentElement.style.setProperty("--mx", x.toFixed(3));
       document.documentElement.style.setProperty("--my", y.toFixed(3));
-      rx = e.clientX; ry = e.clientY;
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
-      }
-      // glitchy splash burst
-      const now = performance.now();
-      if (now - lastSplash > 60) {
-        lastSplash = now;
-        const s = document.createElement("div");
-        s.className = "cursor-splash";
-        s.style.left = rx + (Math.random() - 0.5) * 14 + "px";
-        s.style.top = ry + (Math.random() - 0.5) * 14 + "px";
-        document.body.appendChild(s);
-        setTimeout(() => s.remove(), 700);
-      }
+
       // hover state
-      const t = e.target as HTMLElement | null;
-      const hover = !!t?.closest("a, button, [role='button'], .hoverable");
-      if (ringRef.current) ringRef.current.classList.toggle("is-hover", hover);
-    };
-    const loop = () => {
-      dx += (rx - dx) * 0.18;
-      dy += (ry - dy) * 0.18;
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate(${dx}px, ${dy}px) translate(-50%, -50%)`;
+      const el = e.target as HTMLElement | null;
+      const hover = !!el?.closest("a, button, [role='button'], .hoverable, input, textarea, select");
+      ringRef.current?.classList.toggle("is-hover", hover);
+      dotRef.current?.classList.toggle("is-hover", hover);
+
+      // trail particles (throttled)
+      if (!reduce) {
+        const now = performance.now();
+        if (now - lastTrail > 35) {
+          lastTrail = now;
+          const s = document.createElement("div");
+          s.className = "cursor-trail";
+          s.style.left = tx + (Math.random() - 0.5) * 6 + "px";
+          s.style.top = ty + (Math.random() - 0.5) * 6 + "px";
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 700);
+        }
       }
+    };
+    const onDown = () => {
+      isDown = true;
+      ringRef.current?.classList.add("is-down");
+      dotRef.current?.classList.add("is-down");
+    };
+    const onUp = () => {
+      isDown = false;
+      ringRef.current?.classList.remove("is-down");
+      dotRef.current?.classList.remove("is-down");
+    };
+    const onLeave = () => {
+      if (dotRef.current) dotRef.current.style.opacity = "0";
+      if (ringRef.current) ringRef.current.style.opacity = "0";
+      if (glowRef.current) glowRef.current.style.opacity = "0";
+    };
+    const onEnter = () => {
+      if (dotRef.current) dotRef.current.style.opacity = "";
+      if (ringRef.current) ringRef.current.style.opacity = "";
+      if (glowRef.current) glowRef.current.style.opacity = "";
+    };
+
+    const loop = () => {
+      // Different easings = layered, "premium" feel
+      dx += (tx - dx) * 0.35;
+      dy += (ty - dy) * 0.35;
+      rxp += (tx - rxp) * 0.18;
+      ryp += (ty - ryp) * 0.18;
+      gxp += (tx - gxp) * 0.08;
+      gyp += (ty - gyp) * 0.08;
+
+      if (dotRef.current)
+        dotRef.current.style.transform = `translate3d(${dx}px, ${dy}px, 0) translate(-50%, -50%)`;
+      if (ringRef.current)
+        ringRef.current.style.transform = `translate3d(${rxp}px, ${ryp}px, 0) translate(-50%, -50%)`;
+      if (glowRef.current)
+        glowRef.current.style.transform = `translate3d(${gxp}px, ${gyp}px, 0) translate(-50%, -50%)`;
+
       raf = requestAnimationFrame(loop);
     };
     let raf = requestAnimationFrame(loop);
+
     window.addEventListener("mousemove", onMove);
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("mouseup", onUp);
+    document.addEventListener("mouseleave", onLeave);
+    document.addEventListener("mouseenter", onEnter);
     return () => {
       window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("mouseup", onUp);
+      document.removeEventListener("mouseleave", onLeave);
+      document.removeEventListener("mouseenter", onEnter);
       cancelAnimationFrame(raf);
+      void isDown;
     };
   }, []);
 
@@ -209,7 +279,8 @@ function PasniSite() {
 
   return (
     <main className="relative min-h-screen bg-black text-white font-sans selection:bg-[#5E0ED7] selection:text-white">
-      {/* ===== Custom cursor ===== */}
+      {/* ===== Premium custom cursor (desktop only) ===== */}
+      <div ref={glowRef} className="cursor-glow hidden md:block" aria-hidden />
       <div ref={ringRef} className="cursor-ring hidden md:block" aria-hidden />
       <div ref={dotRef} className="cursor-dot hidden md:block" aria-hidden />
 
