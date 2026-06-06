@@ -194,6 +194,9 @@
   opacity: 1;
   transform: translateY(0);
 }
+.reveal-delay-1.is-visible { transition-delay: 0.35s; }
+.reveal-delay-2.is-visible { transition-delay: 0.7s; }
+.reveal-delay-3.is-visible { transition-delay: 1.05s; }
 
 /* Slow zoom on hero */
 @keyframes slow-zoom {
