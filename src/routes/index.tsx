@@ -435,7 +435,7 @@ function PasniSite() {
               map of those who care about places worth remembering.
             </p>
             <a
-              href="https://www.instagram.com/badilbaloch"
+              href="https://www.instagram.com/badil_baloch"
               target="_blank"
               rel="noreferrer noopener"
               className="inline-flex items-center gap-3 mt-10 px-7 py-4 rounded-full border border-white/30 hover:bg-white/10 transition text-sm uppercase tracking-[0.2em]"
@@ -481,7 +481,7 @@ function PasniSite() {
               He loves cinematic interfaces, slow motion, and websites that feel like films.
             </p>
             <a
-              href="https://www.instagram.com/balochkhankb"
+              href="https://www.instagram.com/balochkhankb8"
               target="_blank"
               rel="noreferrer noopener"
               className="inline-flex items-center gap-3 mt-10 px-7 py-4 rounded-full bg-[#5E0ED7] hover:bg-[#7322ed] transition text-sm uppercase tracking-[0.2em]"
@@ -506,17 +506,17 @@ function PasniSite() {
             <p className="text-xs uppercase tracking-[0.3em] text-white/40 mb-4">Connect</p>
             <ul className="space-y-2">
               <li>
-                <a href="https://www.instagram.com/badilbaloch" target="_blank" rel="noreferrer noopener" className="hover:text-[#9b7aff]">
-                  @badilbaloch — Author
+                <a href="https://www.instagram.com/badil_baloch" target="_blank" rel="noreferrer noopener" className="hover:text-[#9b7aff]">
+                  @badil_baloch — Author
                 </a>
               </li>
               <li>
-                <a href="https://www.instagram.com/balochkhankb" target="_blank" rel="noreferrer noopener" className="hover:text-[#9b7aff]">
-                  @balochkhankb — Developer
+                <a href="https://www.instagram.com/balochkhankb8" target="_blank" rel="noreferrer noopener" className="hover:text-[#9b7aff]">
+                  @balochkhankb8 — Developer
                 </a>
               </li>
               <li className="text-white/40 text-xs uppercase tracking-[0.25em] pt-2">
-                For the book — DM @badilbaloch on Instagram
+                For the book — DM @badil_baloch on Instagram
               </li>
             </ul>
           </div>
